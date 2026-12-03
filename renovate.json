@@ -88,6 +88,16 @@
       "schedule": [
         "* * * * 1"
       ]
+    },
+    {
+      "description": "Node.js of the CI tests (node-version in .github/workflows/ci.yml) has to match the default of the release actions (24): no major on its own – raise it by hand together with node-version in semantic-release/action.yml and multi-semantic-release/action.yml",
+      "matchDatasources": [
+        "node-version"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "enabled": false
     }
   ]
 }
