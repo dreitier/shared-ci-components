@@ -203,7 +203,7 @@ GitHub App installed on it:
 | --- | --- |
 | [`default`](renovate/default.json) | `config:recommended`, semantic commits (`chore(deps)` unless a rule says otherwise), Dependency Dashboard, actions pinned by digest, time zone, label `dependencies` (+ `major`, `security`), vulnerability fixes at any time (Dependabot alerts + OSV), pre-commit hooks |
 | [`ci-tooling`](renovate/ci-tooling.json) | GitHub Actions, pre-commit hooks and `requirements-ci.txt` as `ci(deps)` (no release); actions and hooks in one PR each |
-| [`automerge-patch`](renovate/automerge-patch.json) | public repositories only: patch updates (not of 0.x versions, three days after their release at the earliest) and digest updates merge themselves once the required checks have passed; minor/major updates and group PRs containing one stay open |
+| [`automerge-patch`](renovate/automerge-patch.json) | public repositories only: patch updates (not of 0.x versions, three days after their release at the earliest) digest updates and digest pins merge themselves once the required checks have passed; minor/major updates and group PRs containing one stay open |
 
 The repository's own `packageRules` come after the presets and win: they decide which updates release
 (`fix`/`build`), group what belongs together and switch off what is updated elsewhere. Without a `schedule`
