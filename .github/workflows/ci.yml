@@ -90,7 +90,7 @@ jobs:
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 24
+          node-version: 26
 
       # release tooling of the action + dry run of its default config in a throwaway repository
       - name: Test semantic-release action
@@ -108,7 +108,7 @@ jobs:
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 24
+          node-version: 26
 
       # release tooling of the action + real releases of a throwaway monorepo (local bare remote)
       - name: Test multi-semantic-release action
