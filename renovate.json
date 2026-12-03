@@ -6,6 +6,18 @@
     "github>dreitier/shared-ci-components//renovate/ci-tooling",
     "github>dreitier/shared-ci-components//renovate/automerge-patch"
   ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Defaults of action inputs marked with a comment on the line above: # renovate: datasource=<ds> depName=<name> – value as <version> or <version>@sha256:<digest> (Trivy image of sbom and trivy-scan)",
+      "managerFilePatterns": [
+        "/^[^/]+/action\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)\\s*\\n\\s*default:\\s*['\"]?(?<currentValue>[^@'\"\\s]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?"
+      ]
+    }
+  ],
   "packageRules": [
     {
       "description": "Actions used by the composite actions themselves (<action>/action.yml) → build(deps): callers get them, patch release; one PR",
@@ -17,6 +29,17 @@
       ],
       "semanticCommitType": "build",
       "groupName": "composite actions"
+    },
+    {
+      "description": "Trivy image the sbom and trivy-scan actions run (default of their trivy-version input) → build(deps): callers get it, patch release; one PR for both actions",
+      "matchManagers": [
+        "custom.regex"
+      ],
+      "matchFileNames": [
+        "*/action.yml"
+      ],
+      "semanticCommitType": "build",
+      "groupName": "Trivy"
     },
     {
       "description": "Actions used by the reusable workflow conventional-pr-title.yml → build(deps): callers get them, patch release",
