@@ -2,7 +2,8 @@ name: Trivy image scan
 description: >-
   Scans a container image for vulnerabilities with Trivy (SARIF) and optionally uploads the result to the
   Security tab (code scanning – public repositories, or private ones with GitHub Advanced Security).
-  The calling job needs `security-events: write` for the upload.
+  The calling job needs `security-events: write` for the upload. The runner needs Docker: Trivy runs from its
+  container image.
 inputs:
   image:
     description: Image reference (local Docker image or registry reference)
@@ -26,8 +27,11 @@ inputs:
     description: Path of the SARIF file
     default: trivy.sarif
   trivy-version:
-    description: Trivy version
-    default: v0.76.2
+    description: >-
+      Trivy version: a tag of ghcr.io/aquasecurity/trivy, optionally with its digest (<version>@sha256:…).
+      A leading "v" is ignored.
+    # renovate: datasource=docker depName=ghcr.io/aquasecurity/trivy
+    default: 0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
 outputs:
   file:
     description: Path of the SARIF file
@@ -35,11 +39,6 @@ outputs:
 runs:
   using: composite
   steps:
-    - uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567 # v0.3.1
-      with:
-        version: ${{ inputs.trivy-version }}
-        cache: true
-
     - name: Scan image
       shell: bash
       env:
@@ -48,14 +47,29 @@ runs:
         IGNORE_UNFIXED: ${{ inputs.ignore-unfixed }}
         EXIT_CODE: ${{ inputs.exit-code }}
         OUTPUT: ${{ inputs.output }}
+        TRIVY_VERSION: ${{ inputs.trivy-version }}
       run: |
+        # Trivy from its official image instead of an installed binary (Renovate can't look up
+        # aquasecurity/setup-trivy, the image is tracked through the registry). The Docker socket makes local
+        # images visible, the Docker config of the job carries the registry logins, the named volume keeps
+        # Trivy's cache between the calls of a job. Output goes to stdout, so no file is written as root.
+        trivy() {
+          # root with fixed paths, whatever user the image defines: the socket and the mounted config need it
+          local args=(--rm --user 0:0 --env DOCKER_CONFIG=/root/.docker --env TRIVY_CACHE_DIR=/root/.cache/trivy)
+          args+=(--volume /var/run/docker.sock:/var/run/docker.sock --volume shared-ci-trivy-cache:/root/.cache/trivy)
+          local config="${DOCKER_CONFIG:-${HOME}/.docker}/config.json"
+          if [ -f "${config}" ]; then
+            args+=(--volume "${config}:/root/.docker/config.json:ro")
+          fi
+          docker run "${args[@]}" "ghcr.io/aquasecurity/trivy:${TRIVY_VERSION#v}" "$@"
+        }
         args=(image --quiet --scanners vuln --severity "${SEVERITY}" --exit-code "${EXIT_CODE}")
         if [ "${IGNORE_UNFIXED}" = "true" ]; then
           args+=(--ignore-unfixed)
         fi
         # table for the job log (never fails), SARIF for the Security tab (exit code decides)
         trivy "${args[@]}" --exit-code 0 --format table "${IMAGE}"
-        trivy "${args[@]}" --skip-db-update --format sarif --output "${OUTPUT}" "${IMAGE}"
+        trivy "${args[@]}" --skip-db-update --format sarif "${IMAGE}" > "${OUTPUT}"
 
     - name: Upload SARIF
       if: ${{ always() && inputs.upload-sarif == 'true' && hashFiles(inputs.output) != '' }}

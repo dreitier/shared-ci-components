@@ -17,8 +17,8 @@ signs nothing and is a job of its own anyway (required status check).
 | --- | --- | --- |
 | [`semantic-release`](semantic-release/action.yml) | Checkout (full history), semantic-release as dreitier-release-bot (CHANGELOG.md, tag, GitHub release), output `version`. semantic-release and plugins come with the action | variable `RELEASE_APP_CLIENT_ID`, secret `RELEASE_APP_PRIVATE_KEY` (org level for public, repository level for private repositories); bot installed on the repository |
 | [`multi-semantic-release`](multi-semantic-release/action.yml) | Monorepo variant: every npm workspace package released on its own (tag `<package>@<version>`, CHANGELOG.md per package, GitHub release per tag), output `released`/`tags` | like `semantic-release`; root `package.json` with `workspaces`, one non-private `package.json` per package |
-| [`sbom`](sbom/action.yml) | CycloneDX SBOM (JSON) of an image with Trivy, components only | registry login for remote images |
-| [`trivy-scan`](trivy-scan/action.yml) | Vulnerability scan (SARIF), optional upload to code scanning | `security-events: write` for the upload (private repos: no code scanning on GitHub Free → `upload-sarif: 'false'`) |
+| [`sbom`](sbom/action.yml) | CycloneDX SBOM (JSON) of an image with Trivy (run from its container image), components only | Docker on the runner; registry login for remote images |
+| [`trivy-scan`](trivy-scan/action.yml) | Vulnerability scan (SARIF), optional upload to code scanning | Docker on the runner; `security-events: write` for the upload (private repos: no code scanning on GitHub Free → `upload-sarif: 'false'`) |
 | [`dependency-track-upload`](dependency-track-upload/action.yml) | Uploads the SBOM to Dependency-Track, project auto-created | secret `DEPENDENCYTRACK_API_KEY` (team with BOM_UPLOAD + PROJECT_CREATION_UPLOAD) |
 | [`cosign-sign`](cosign-sign/action.yml) | Keyless cosign signature of a digest, optional SLSA v1 provenance (`cosign attest`) | `id-token: write`, registry login |
 

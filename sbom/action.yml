@@ -4,14 +4,19 @@ description: >-
   (Dependency-Track analyses them itself).
 inputs:
   image:
-    description: Image reference, preferably by digest (registry/name@sha256:...). Local Docker images work too.
+    description: >-
+      Image reference, preferably by digest (registry/name@sha256:...). Local Docker images work too. The runner
+      needs Docker: Trivy runs from its container image.
     required: true
   output:
     description: Path of the SBOM file
     default: sbom.cdx.json
   trivy-version:
-    description: Trivy version
-    default: v0.76.2
+    description: >-
+      Trivy version: a tag of ghcr.io/aquasecurity/trivy, optionally with its digest (<version>@sha256:…).
+      A leading "v" is ignored.
+    # renovate: datasource=docker depName=ghcr.io/aquasecurity/trivy
+    default: 0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
 outputs:
   file:
     description: Path of the SBOM file
@@ -19,19 +24,29 @@ outputs:
 runs:
   using: composite
   steps:
-    - uses: aquasecurity/setup-trivy@81e514348e19b6112ce2a7e3ecbafe19c1e1f567 # v0.3.1
-      with:
-        version: ${{ inputs.trivy-version }}
-        cache: true
-
     # Registry credentials: Trivy reads the Docker config of the job (docker login before this action)
     - name: Generate SBOM
       shell: bash
       env:
         IMAGE: ${{ inputs.image }}
         OUTPUT: ${{ inputs.output }}
+        TRIVY_VERSION: ${{ inputs.trivy-version }}
       run: |
-        trivy image --quiet --format cyclonedx --output "${OUTPUT}" "${IMAGE}"
+        # Trivy from its official image instead of an installed binary (Renovate can't look up
+        # aquasecurity/setup-trivy, the image is tracked through the registry). The Docker socket makes local
+        # images visible, the Docker config of the job carries the registry logins, the named volume keeps
+        # Trivy's cache between the calls of a job. Output goes to stdout, so no file is written as root.
+        trivy() {
+          # root with fixed paths, whatever user the image defines: the socket and the mounted config need it
+          local args=(--rm --user 0:0 --env DOCKER_CONFIG=/root/.docker --env TRIVY_CACHE_DIR=/root/.cache/trivy)
+          args+=(--volume /var/run/docker.sock:/var/run/docker.sock --volume shared-ci-trivy-cache:/root/.cache/trivy)
+          local config="${DOCKER_CONFIG:-${HOME}/.docker}/config.json"
+          if [ -f "${config}" ]; then
+            args+=(--volume "${config}:/root/.docker/config.json:ro")
+          fi
+          docker run "${args[@]}" "ghcr.io/aquasecurity/trivy:${TRIVY_VERSION#v}" "$@"
+        }
+        trivy image --quiet --format cyclonedx "${IMAGE}" > "${OUTPUT}"
         components=$(jq '.components | length' "${OUTPUT}")
         echo "SBOM of ${IMAGE}: ${components} components → ${OUTPUT}"
         if [ "${components}" -eq 0 ]; then
