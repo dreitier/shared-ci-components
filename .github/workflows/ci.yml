@@ -24,7 +24,7 @@ jobs:
         with:
           persist-credentials: false
 
-      # pre-commit version: .github/requirements-ci.txt (Dependabot)
+      # pre-commit version: .github/requirements-ci.txt (Renovate)
       - name: Install pre-commit
         run: pipx install "$(grep -E '^pre-commit==' .github/requirements-ci.txt)"
 

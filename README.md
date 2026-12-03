@@ -54,7 +54,7 @@ config of its own (`.releaserc*`, `release.config.*`) takes precedence; it must 
 Migrating a repository: set `changelog-title` to the **exact** current header of its `CHANGELOG.md` (everything
 above the first `## ` entry, `\n` for line breaks) – the changelog plugin only replaces a header that matches,
 any other title ends up on top of the old one. Then delete `package.json`, `package-lock.json`, `.releaserc.json`
-and the npm entry of Dependabot/Renovate.
+and the npm entry of Renovate.
 
 ### multi-semantic-release (monorepo)
 
@@ -93,7 +93,7 @@ release each.
 
 ### Image actions
 
-Pin by commit SHA with the version as a comment; Dependabot/Renovate update it.
+Pin by commit SHA with the version as a comment; Renovate updates it.
 
 ```yaml
 jobs:
@@ -173,8 +173,41 @@ The check is called `pr-title / Conventional Commit`. Make it a required status 
 default branch (with *Require a pull request before merging*). GitHub Free: rulesets only for public
 repositories – in private ones the check runs but doesn't block the merge.
 
-Dependabot bumps the action pinned in the reusable workflow as `ci(deps)` (directory `/`), which doesn't release.
-Retitle that PR to `build(deps): …` before merging so callers get the update as a patch release.
+Renovate bumps the action pinned in the reusable workflow as `build(deps)` (own rule in `renovate.json`), so
+callers get the update as a patch release.
+
+## Renovate presets
+
+Shared Renovate configuration of the dreitier repositories ([`renovate/`](renovate)). Renovate runs centrally for
+all repositories (workflow in dreitier/basement); a repository only needs a `renovate.json` and the Renovate
+GitHub App installed on it:
+
+```json
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "github>dreitier/shared-ci-components//renovate/default",
+    "github>dreitier/shared-ci-components//renovate/ci-tooling"
+  ],
+  "packageRules": [
+    {
+      "description": "The base image ends up in the published image → build(deps): patch release",
+      "matchManagers": ["dockerfile"],
+      "semanticCommitType": "build"
+    }
+  ]
+}
+```
+
+| Preset | What |
+| --- | --- |
+| [`default`](renovate/default.json) | `config:recommended`, semantic commits (`chore(deps)` unless a rule says otherwise), Dependency Dashboard, actions pinned by digest, time zone, label `dependencies` (+ `major`, `security`), vulnerability fixes at any time (Dependabot alerts + OSV), pre-commit hooks |
+| [`ci-tooling`](renovate/ci-tooling.json) | GitHub Actions, pre-commit hooks and `requirements-ci.txt` as `ci(deps)` (no release); actions and hooks in one PR each |
+
+The repository's own `packageRules` come after the presets and win: they decide which updates release
+(`fix`/`build`), group what belongs together and switch off what is updated elsewhere. Without a `schedule`
+Renovate opens PRs on every weekday; `"schedule": ["* * * * 1"]` limits a repository (or a rule) to Mondays.
+The presets are read from `main` – a change here applies to every repository on the next run.
 
 ## Development
 

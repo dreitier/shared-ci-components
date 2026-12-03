@@ -1,0 +1,36 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Pipeline and tooling of a repository never release anything: GitHub Actions, pre-commit hooks and the CI tools in requirements-ci.txt are ci(deps) updates, actions and hooks in one PR each. Rules of the repository come later and win (e.g. actions inside composite actions).",
+  "packageRules": [
+    {
+      "description": "GitHub Actions and pre-commit hooks → ci(deps): no release",
+      "matchManagers": [
+        "github-actions",
+        "pre-commit"
+      ],
+      "semanticCommitType": "ci"
+    },
+    {
+      "description": "CI tools (pre-commit itself, …) installed from requirements-ci.txt → ci(deps): no release",
+      "matchFileNames": [
+        "requirements-ci.txt",
+        "**/requirements-ci.txt"
+      ],
+      "semanticCommitType": "ci"
+    },
+    {
+      "description": "GitHub Actions: one PR",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "groupName": "GitHub Actions"
+    },
+    {
+      "description": "pre-commit hooks: one PR",
+      "matchManagers": [
+        "pre-commit"
+      ],
+      "groupName": "pre-commit hooks"
+    }
+  ]
+}
