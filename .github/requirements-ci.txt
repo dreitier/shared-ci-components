@@ -1,2 +1,2 @@
-# Python tools of the CI lint job (installed with pipx); updated by Dependabot
+# Python tools of the CI lint job (installed with pipx); updated by Renovate
 pre-commit==4.7.0

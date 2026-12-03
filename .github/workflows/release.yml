@@ -2,7 +2,7 @@ name: Release
 
 # On every push to main: CI, then semantic-release (tag vX.Y.Z, CHANGELOG.md, GitHub release) with the
 # GitHub App dreitier-release-bot – through this repository's own semantic-release action. Callers pin the actions by commit SHA with the tag as comment
-# (`uses: dreitier/shared-ci-components/sbom@<sha> # v1.2.3`); Dependabot/Renovate update them.
+# (`uses: dreitier/shared-ci-components/sbom@<sha> # v1.2.3`); Renovate updates them.
 on:
   push:
     branches:
