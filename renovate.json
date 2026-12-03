@@ -3,7 +3,8 @@
   "description": "shared-ci-components: actions used inside the composite actions, semantic-release and its plugins, this repository's own workflows, pre-commit hooks, CI tools, test image. PR titles decide the release: build(deps) → patch release (callers get it), ci(deps) → none.",
   "extends": [
     "github>dreitier/shared-ci-components//renovate/default",
-    "github>dreitier/shared-ci-components//renovate/ci-tooling"
+    "github>dreitier/shared-ci-components//renovate/ci-tooling",
+    "github>dreitier/shared-ci-components//renovate/automerge-patch"
   ],
   "packageRules": [
     {

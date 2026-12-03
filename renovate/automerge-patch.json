@@ -1,0 +1,23 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Patch and digest updates merge themselves once the required checks have passed (GitHub auto-merge, squash) – for public repositories; private ones have no auto-merge on GitHub Free. A merged build(deps)/fix(deps) update releases as usual. Minor and major updates, and group PRs that contain one, stay open for a review.",
+  "packageRules": [
+    {
+      "description": "Patch updates (not of 0.x versions, where a patch may break): proposed three days after their release at the earliest, then auto-merged. Versions without a release date (many container registries) are not held back",
+      "matchUpdateTypes": [
+        "patch"
+      ],
+      "matchCurrentVersion": "!/^v?0\\./",
+      "minimumReleaseAge": "3 days",
+      "minimumReleaseAgeBehaviour": "timestamp-optional",
+      "automerge": true
+    },
+    {
+      "description": "Digest updates (base images and actions pinned by digest: same version, rebuilt): auto-merged; digests carry no release date, so no waiting time",
+      "matchUpdateTypes": [
+        "digest"
+      ],
+      "automerge": true
+    }
+  ]
+}
