@@ -8,7 +8,7 @@
     "node": ">=24.10.0"
   },
   "dependencies": {
-    "@anolilab/multi-semantic-release": "4.6.3",
+    "@anolilab/multi-semantic-release": "4.6.4",
     "@semantic-release/changelog": "7.0.0",
     "@semantic-release/exec": "7.1.0",
     "@semantic-release/git": "11.0.1",
