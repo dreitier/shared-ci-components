@@ -26,19 +26,20 @@ module.exports = {
       {
         preset: 'conventionalcommits',
         presetConfig: {
+          // effect 'hidden' (conventionalcommits 10.x, replaces hidden: true): not in the release notes
           types: [
             { type: 'feat', section: 'Features' },
             { type: 'fix', section: 'Bug Fixes' },
             { type: 'perf', section: 'Performance Improvements' },
             { type: 'revert', section: 'Reverts' },
             { type: 'build', scope: 'deps', section: 'Dependencies' },
-            { type: 'build', hidden: true },
-            { type: 'chore', hidden: true },
-            { type: 'ci', hidden: true },
-            { type: 'docs', hidden: true },
-            { type: 'refactor', hidden: true },
-            { type: 'style', hidden: true },
-            { type: 'test', hidden: true },
+            { type: 'build', effect: 'hidden' },
+            { type: 'chore', effect: 'hidden' },
+            { type: 'ci', effect: 'hidden' },
+            { type: 'docs', effect: 'hidden' },
+            { type: 'refactor', effect: 'hidden' },
+            { type: 'style', effect: 'hidden' },
+            { type: 'test', effect: 'hidden' },
           ],
         },
       },

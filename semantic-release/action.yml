@@ -24,8 +24,8 @@ inputs:
     description: Only print what would be released ('true'), no tag, commit or release
     default: 'false'
   node-version:
-    description: Node.js version for semantic-release
-    default: '24'
+    description: Node.js version for semantic-release (26.13 or newer)
+    default: '26'
 outputs:
   version:
     description: Released version (empty if nothing was released)
