@@ -49,7 +49,9 @@ calling repository: the default config ([`release.config.cjs`](semantic-release/
 `main` with Conventional Commits (`feat` → minor, `fix`/`perf`/`build(deps)` → patch), commits `CHANGELOG.md`
 (`chore(release): x.y.z [skip ci]`) and creates the GitHub release without PR comments or labels. A repository
 config of its own (`.releaserc*`, `release.config.*`) takes precedence; it must write `version=…` to
-`$GITHUB_OUTPUT` (`@semantic-release/exec`, see the default config).
+`$GITHUB_OUTPUT` (`@semantic-release/exec`, see the default config). The action runs semantic-release 26 on
+Node.js 26 (26.13 or newer, input `node-version`) with conventional-changelog-conventionalcommits 10: commit
+types are kept out of the release notes with `effect: 'hidden'`, `hidden: true` has no effect any more.
 
 Migrating a repository: set `changelog-title` to the **exact** current header of its `CHANGELOG.md` (everything
 above the first `## ` entry, `\n` for line breaks) – the changelog plugin only replaces a header that matches,

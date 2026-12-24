@@ -75,32 +75,6 @@
       "groupName": "multi-semantic-release"
     },
     {
-      "description": "conventional-changelog-conventionalcommits 10.x needs a newer conventional-changelog-writer than semantic-release 25 bundles",
-      "matchManagers": [
-        "npm"
-      ],
-      "matchPackageNames": [
-        "conventional-changelog-conventionalcommits"
-      ],
-      "matchUpdateTypes": [
-        "major"
-      ],
-      "enabled": false
-    },
-    {
-      "description": "semantic-release 26.x needs Node >= 26.13 (the action sets up 24) and pulls beta packages (@semantic-release/core 1.0.0-beta, commit-analyzer 14 / release-notes-generator 15 beta) – by hand once they are stable, together with node-version '26' in semantic-release/action.yml",
-      "matchManagers": [
-        "npm"
-      ],
-      "matchPackageNames": [
-        "semantic-release"
-      ],
-      "matchUpdateTypes": [
-        "major"
-      ],
-      "enabled": false
-    },
-    {
       "description": "Base image of the CI test image → ci(deps), on Mondays",
       "matchManagers": [
         "dockerfile"
@@ -114,7 +88,7 @@
       ]
     },
     {
-      "description": "Node.js of the CI tests (node-version in .github/workflows/ci.yml) has to match the default of the release actions (24): no major on its own – raise it by hand together with node-version in semantic-release/action.yml and multi-semantic-release/action.yml",
+      "description": "Node.js of the CI tests (node-version in .github/workflows/ci.yml) has to match the default of the release actions (26): no major on its own – raise it by hand together with node-version in semantic-release/action.yml and multi-semantic-release/action.yml",
       "matchManagers": [
         "github-actions"
       ],

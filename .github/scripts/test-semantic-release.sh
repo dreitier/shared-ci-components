@@ -2,7 +2,8 @@
 # Test of the semantic-release action without GitHub: installs its release tooling, then runs a dry run of the
 # default config (without the GitHub-dependent plugins) in a throwaway repository with a local bare remote.
 # Checks that the plugins and the conventionalcommits preset resolve from the action's node_modules while the
-# working directory is another repository, and that tag format and version come out as expected.
+# working directory is another repository, that tag format and version come out as expected and that hidden
+# commit types stay out of the release notes.
 set -euo pipefail
 
 action=$(cd "$(dirname "$0")/../../semantic-release" && pwd)
@@ -25,11 +26,13 @@ git config user.email test@example.com
 git remote add origin "file://${work}/remote.git"
 git commit --quiet --allow-empty -m "chore: initial commit"
 git commit --quiet --allow-empty -m "feat: something new"
+git commit --quiet --allow-empty -m "build(deps): update something"
 git push --quiet origin main
 
 # every plugin of the default config must resolve from the action
+# (--conditions=import: the conventionalcommits preset exports itself for import only)
 # shellcheck disable=SC2016 # JavaScript, expanded by node
-CONFIG="${action}/release.config.cjs" node -e '
+CONFIG="${action}/release.config.cjs" node --conditions=import -e '
   const { createRequire } = require("node:module");
   const req = createRequire(process.argv[1] + "/node_modules/semantic-release/package.json");
   const plugins = require(process.env.CONFIG).plugins.map((p) => (Array.isArray(p) ? p[0] : p));
@@ -49,6 +52,12 @@ out=$(SHARED_RELEASE_TAG_FORMAT='v${version}' sr \
 echo "${out}"
 grep -q 'next release version is 1.0.0' <<<"${out}" || { echo "::error::expected version 1.0.0"; exit 1; }
 grep -q 'Features' <<<"${out}" || { echo "::error::release notes without the Features section"; exit 1; }
+grep -q 'update something' <<<"$(sed -n '/Release note for version/,$p' <<<"${out}")" \
+  || { echo "::error::release notes without the build(deps) commit"; exit 1; }
+# types with effect 'hidden' stay out of the notes (the log above them names every commit)
+if sed -n '/Release note for version/,$p' <<<"${out}" | grep 'initial commit'; then
+  echo "::error::hidden commit type (chore) in the release notes"; exit 1
+fi
 grep -q 'v1.0.0' <<<"${out}" || { echo "::error::tag format v\${version} not applied"; exit 1; }
 rm release.config.cjs
 

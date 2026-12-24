@@ -21,8 +21,8 @@ inputs:
     description: Only print what would be released ('true'), no tag, commit or release
     default: 'false'
   node-version:
-    description: Node.js version for multi-semantic-release
-    default: '24'
+    description: Node.js version for multi-semantic-release (26.13 or newer)
+    default: '26'
 outputs:
   released:
     description: 'Released packages as JSON: [{"name", "version", "tag"}] (empty list if nothing was released)'
